@@ -129,4 +129,107 @@ namespace SakuraDiscover
             return games.Where(g => seen.Add(g.UniverseId)).ToList();
         }
     }
+
+    // Fetches Roblox listings politely: cached for 5 minutes, batched, a bounded number of pages, never in a loop.
+    public class RobloxClient
+    {
+        public const string OfflineMessage = "Couldn't reach Roblox. Try again in a moment.";
+        const int MaxExplorePages = 5;
+        const int BatchSize = 50;
+        static readonly TimeSpan CacheTime = TimeSpan.FromMinutes(5);
+
+        readonly Func<string, string> fetch;
+        readonly Func<DateTime> now;
+        readonly string session = Guid.NewGuid().ToString();
+        readonly Dictionary<string, KeyValuePair<DateTime, string>> cache = new Dictionary<string, KeyValuePair<DateTime, string>>();
+        readonly object gate = new object();
+
+        public string LastError { get; private set; }
+
+        public RobloxClient(Func<string, string> fetch, Func<DateTime> now) { this.fetch = fetch; this.now = now; }
+
+        class TimedWebClient : System.Net.WebClient
+        {
+            protected override System.Net.WebRequest GetWebRequest(Uri address)
+            {
+                var request = base.GetWebRequest(address);
+                request.Timeout = 8000;
+                return request;
+            }
+        }
+
+        public static RobloxClient Web()
+        {
+            System.Net.ServicePointManager.SecurityProtocol |= System.Net.SecurityProtocolType.Tls12;
+            return new RobloxClient(url =>
+            {
+                using (var web = new TimedWebClient { Encoding = System.Text.Encoding.UTF8 })
+                {
+                    web.Headers[System.Net.HttpRequestHeader.UserAgent] = "SakuraDiscover";
+                    return web.DownloadString(url);
+                }
+            }, () => DateTime.UtcNow);
+        }
+
+        // Returns null when Roblox can't be reached. A failed reply is never cached.
+        string Get(string url)
+        {
+            var key = System.Text.RegularExpressions.Regex.Replace(url, "sessionId=[^&]*&?", "");
+            lock (gate)
+            {
+                KeyValuePair<DateTime, string> hit;
+                if (cache.TryGetValue(key, out hit) && now() - hit.Key < CacheTime) return hit.Value;
+            }
+            try
+            {
+                var body = fetch(url);
+                lock (gate) cache[key] = new KeyValuePair<DateTime, string>(now(), body);
+                LastError = null;
+                return body;
+            }
+            catch (System.Net.WebException) { LastError = OfflineMessage; return null; }
+            catch (InvalidOperationException) { LastError = OfflineMessage; return null; }
+        }
+
+        public List<Category> Categories()
+        {
+            var categories = new List<Category>();
+            string token = null;
+            for (int page = 0; page < MaxExplorePages; page++)
+            {
+                var url = "https://apis.roblox.com/explore-api/v1/get-sorts?sessionId=" + session + (token == null ? "" : "&sortsPageToken=" + Uri.EscapeDataString(token));
+                var body = Get(url);
+                if (body == null) break;
+                string next;
+                foreach (var category in RobloxParse.Sorts(body, out next))
+                    if (!categories.Any(c => c.Id == category.Id)) categories.Add(category);
+                if (string.IsNullOrEmpty(next)) break;
+                token = next;
+            }
+            return categories;
+        }
+
+        public List<Game> Search(string query)
+        {
+            if (string.IsNullOrWhiteSpace(query)) return new List<Game>();
+            var body = Get("https://apis.roblox.com/search-api/omni-search?searchQuery=" + Uri.EscapeDataString(query.Trim()) + "&sessionId=" + session + "&pageType=all");
+            return body == null ? new List<Game>() : RobloxParse.Search(body);
+        }
+
+        // Adds creators and pictures to games that don't have them yet.
+        public void FillDetails(IList<Game> games)
+        {
+            var missing = RobloxParse.Unique(games.Where(g => g.Creator == null || g.IconUrl == null)).ToList();
+            for (int i = 0; i < missing.Count; i += BatchSize)
+            {
+                var batch = missing.Skip(i).Take(BatchSize).ToList();
+                var ids = string.Join(",", batch.Select(g => g.UniverseId));
+                var byId = batch.ToDictionary(g => g.UniverseId);
+                var details = Get("https://games.roblox.com/v1/games?universeIds=" + ids);
+                if (details != null) RobloxParse.ApplyDetails(details, byId);
+                var icons = Get("https://thumbnails.roblox.com/v1/games/icons?universeIds=" + ids + "&returnPolicy=PlaceHolder&size=256x256&format=Png&isCircular=false");
+                if (icons != null) RobloxParse.ApplyIcons(icons, byId);
+            }
+        }
+    }
 }

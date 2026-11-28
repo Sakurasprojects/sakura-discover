@@ -30,6 +30,11 @@ static partial class Tests
             Run("for you rules", ForYouRules);
             Run("for you empty", ForYouEmpty);
             Run("refresh changes order but not membership", RefreshOrder);
+            Run("played history", PlayedHistory);
+            Run("client caches", ClientCaches);
+            Run("client pages stop", ClientPagesStop);
+            Run("client batches", ClientBatches);
+            Run("client survives failure", ClientFailure);
         }
         finally { try { Directory.Delete(root, true); } catch { } }
         Console.WriteLine(failed == 0 ? "ALL PASSED" : failed + " FAILED");
