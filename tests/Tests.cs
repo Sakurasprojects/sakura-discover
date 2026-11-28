@@ -23,6 +23,13 @@ static partial class Tests
             Run("search parse", SearchParse);
             Run("details and icons apply", DetailsAndIcons);
             Run("bad replies", BadReplies);
+            Run("buckets", Buckets);
+            Run("blocked words", BlockedWords);
+            Run("finder filters and sorts", FinderFilters);
+            Run("score", Score);
+            Run("for you rules", ForYouRules);
+            Run("for you empty", ForYouEmpty);
+            Run("refresh changes order but not membership", RefreshOrder);
         }
         finally { try { Directory.Delete(root, true); } catch { } }
         Console.WriteLine(failed == 0 ? "ALL PASSED" : failed + " FAILED");
