@@ -1,0 +1,56 @@
+{
+    "searchResults":  [
+                          {
+                              "contentGroupType":  "Game",
+                              "contents":  [
+                                               {
+                                                   "universeId":  3472976893,
+                                                   "rootPlaceId":  9273658706,
+                                                   "name":  "[KITTY] Backrooms",
+                                                   "playerCount":  7742,
+                                                   "totalUpVotes":  84817,
+                                                   "totalDownVotes":  16825,
+                                                   "isSponsored":  false,
+                                                   "creatorName":  ""
+                                               },
+                                               {
+                                                   "universeId":  5803199989,
+                                                   "rootPlaceId":  16894230496,
+                                                   "name":  "The Exit 8!",
+                                                   "playerCount":  488,
+                                                   "totalUpVotes":  56175,
+                                                   "totalDownVotes":  16455,
+                                                   "isSponsored":  false,
+                                                   "creatorName":  ""
+                                               },
+                                               {
+                                                   "universeId":  10772066587,
+                                                   "rootPlaceId":  91246277860636,
+                                                   "name":  "NIGHT WITH OPAH",
+                                                   "playerCount":  693,
+                                                   "totalUpVotes":  11447,
+                                                   "totalDownVotes":  2064,
+                                                   "isSponsored":  false,
+                                                   "creatorName":  ""
+                                               },
+                                               {
+                                                   "universeId":  1,
+                                                   "rootPlaceId":  2,
+                                                   "name":  "Brand New Horror Game",
+                                                   "playerCount":  3,
+                                                   "totalUpVotes":  0,
+                                                   "totalDownVotes":  0,
+                                                   "isSponsored":  false,
+                                                   "creatorName":  "Someone New"
+                                               }
+                                           ]
+                          },
+                          {
+                              "contentGroupType":  "User",
+                              "contents":  [
+
+                                           ]
+                          }
+                      ],
+    "nextPageToken":  "x"
+}

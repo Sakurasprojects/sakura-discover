@@ -1,0 +1,84 @@
+{
+    "sorts":  [
+                  {
+                      "contentType":  "Filters",
+                      "sortId":  "filters_v5",
+                      "sortDisplayName":  ""
+                  },
+                  {
+                      "contentType":  "Games",
+                      "sortId":  "top-trending",
+                      "sortDisplayName":  "Top Trending",
+                      "games":  [
+                                    {
+                                        "universeId":  10773971368,
+                                        "rootPlaceId":  129516203408961,
+                                        "name":  "[💈] Barber Empire ",
+                                        "playerCount":  45594,
+                                        "totalUpVotes":  3227,
+                                        "totalDownVotes":  1278,
+                                        "isSponsored":  false,
+                                        "genreL1":  "Simulation"
+                                    },
+                                    {
+                                        "universeId":  10774753641,
+                                        "rootPlaceId":  120256203702735,
+                                        "name":  "Silent Killer Simulator",
+                                        "playerCount":  29829,
+                                        "totalUpVotes":  4945,
+                                        "totalDownVotes":  1395,
+                                        "isSponsored":  false,
+                                        "genreL1":  "Shooter"
+                                    },
+                                    {
+                                        "universeId":  10777337522,
+                                        "rootPlaceId":  81268852194868,
+                                        "name":  "Crash Engine",
+                                        "playerCount":  52579,
+                                        "totalUpVotes":  5636,
+                                        "totalDownVotes":  958,
+                                        "isSponsored":  false,
+                                        "genreL1":  "Simulation"
+                                    }
+                                ]
+                  },
+                  {
+                      "contentType":  "Games",
+                      "sortId":  "up-and-coming",
+                      "sortDisplayName":  "Up-and-Coming",
+                      "games":  [
+                                    {
+                                        "universeId":  10775697826,
+                                        "rootPlaceId":  104094931084106,
+                                        "name":  "Illegal Bikes",
+                                        "playerCount":  29126,
+                                        "totalUpVotes":  4545,
+                                        "totalDownVotes":  740,
+                                        "isSponsored":  false,
+                                        "genreL1":  "Simulation"
+                                    },
+                                    {
+                                        "universeId":  10777305926,
+                                        "rootPlaceId":  78203199643918,
+                                        "name":  "[FLEE] untitled monkey game",
+                                        "playerCount":  54078,
+                                        "totalUpVotes":  9431,
+                                        "totalDownVotes":  2299,
+                                        "isSponsored":  false,
+                                        "genreL1":  "Survival"
+                                    },
+                                    {
+                                        "universeId":  10773971368,
+                                        "rootPlaceId":  129516203408961,
+                                        "name":  "[💈] Barber Empire ",
+                                        "playerCount":  45594,
+                                        "totalUpVotes":  3227,
+                                        "totalDownVotes":  1278,
+                                        "isSponsored":  false,
+                                        "genreL1":  "Simulation"
+                                    }
+                                ]
+                  }
+              ],
+    "nextSortsPageToken":  "eyJzdGFydCI6NiwiY291bnQiOjYsInNlc3Npb25faWQiOiIyZjUxNDFhYy02MWVmLTRiMTUtOTQ3Ni0wNzJkZTgxYjM1MmUiLCJwYWdlX2NvbmZpZ19uYW1lIjoid2l0aF9hbHBoYV9sb2NhdGlvbl9maWx0ZXJfYWxsIn0="
+}

@@ -19,6 +19,10 @@ static partial class Tests
             Run("settings defaults", SettingsDefaults);
             Run("settings round trip", SettingsRoundTrip);
             Run("like ratio", LikeRatio);
+            Run("sorts parse", SortsParse);
+            Run("search parse", SearchParse);
+            Run("details and icons apply", DetailsAndIcons);
+            Run("bad replies", BadReplies);
         }
         finally { try { Directory.Delete(root, true); } catch { } }
         Console.WriteLine(failed == 0 ? "ALL PASSED" : failed + " FAILED");
