@@ -106,3 +106,17 @@ You chose the desktop app. You picked "A: your own For You page" over changing R
 - Which Roblox listing best supplies each genre feed. Check what the explore categories return before falling back to search.
 - Exact card size, grid spacing and how many games load per page.
 - Code structure, reusing the launcher's theme code by copying it into this project.
+
+## Revision (Nov 29): its own look, with a swipe feed
+You asked for a look that isn't a copy of Sakura Launcher, and picked the swipe feed. This replaces "The window" and the For You layout above. The features and rules stay the same.
+
+- **Look:** a midnight background with soft lavender and pink glows. The accent is a **pink → lavender gradient**, and the main font is Segoe UI Variable. There's **no sidebar**: a floating **pill bar** at the top holds For You · Finder · Saved · Blocked · ⚙. The themes are **Midnight** (default), **Dawn** (light) and **Sakura** (pink).
+- **For You is a swipe feed:** one game at a time, big.
+  - The game's picture sits large in the middle, with a blurred, enlarged copy of it filling the background. The background crossfades as you move between games.
+  - It shows the name, creator and stat pills for players, likes and genre.
+  - The buttons are **✕** (not for me, then the next game), **▶ Play**, **♥** (save) and **Page**.
+  - **Next and previous:** the mouse wheel, the ↑ or ↓ arrow keys, or the arrow buttons. A position counter shows where you are, for example "3 / 60".
+  - Games slide up and fade when you move on.
+  - **✨ Tune** opens a drawer from the right with the For You settings: genres, words, the slider, likes and the hide switches.
+- **Saved:** the games you ♥, kept on your PC (name, picture, creator and place), shown as tiles. Click ♥ again to remove one.
+- **Finder:** a large search bar, category chips and filters, with results as tiles. Each tile has a picture, name and stats, a Play button that appears on hover, and ♥.

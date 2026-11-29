@@ -104,6 +104,9 @@ namespace SakuraDiscover
         public Game Current { get { return games.Count == 0 ? null : games[index]; } }
         public string Position { get { return games.Count == 0 ? "0 / 0" : (index + 1) + " / " + games.Count; } }
 
+        // A look at any game in the feed without moving; null when out of range.
+        public Game At(int i) { return i >= 0 && i < games.Count ? games[i] : null; }
+
         public bool Next()
         {
             if (index + 1 >= games.Count) return false;
@@ -123,6 +126,16 @@ namespace SakuraDiscover
         {
             if (games.Count == 0) return;
             games.RemoveAt(index);
+            if (index >= games.Count) index = Math.Max(0, games.Count - 1);
+        }
+
+        // Removes one specific game. The game on screen stays put unless it is the one removed.
+        public void Remove(long universeId)
+        {
+            var at = games.FindIndex(g => g.UniverseId == universeId);
+            if (at < 0) return;
+            games.RemoveAt(at);
+            if (at < index) index--;
             if (index >= games.Count) index = Math.Max(0, games.Count - 1);
         }
 

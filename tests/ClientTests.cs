@@ -89,3 +89,16 @@ static partial class Tests
         Check(client.Categories().Count == 2 && client.LastError == null, "a failure must not be cached, and success clears the error");
     }
 }
+
+static partial class Tests
+{
+    static void ClientAsksOnce()
+    {
+        var web = new FakeWeb();
+        var client = new RobloxClient(web.Fetch, () => DateTime.Now);
+        var games = Enumerable.Range(1, 10).Select(i => new Game { UniverseId = i, Name = "g" + i }).ToList();
+        Check(client.FillDetails(games) == 10, "first call should ask about all 10");
+        int calls = web.Calls.Count;
+        Check(client.FillDetails(games) == 0 && web.Calls.Count == calls, "games Roblox had no details for must not be asked again (endless redraw)");
+    }
+}

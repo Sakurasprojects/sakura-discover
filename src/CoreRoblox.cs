@@ -216,10 +216,14 @@ namespace SakuraDiscover
             return body == null ? new List<Game>() : RobloxParse.Search(body);
         }
 
-        // Adds creators and pictures to games that don't have them yet.
-        public void FillDetails(IList<Game> games)
+        // Games Roblox has already answered for. Some never get a creator or picture, and asking again would loop.
+        readonly HashSet<long> asked = new HashSet<long>();
+
+        // Adds creators and pictures to games that don't have them yet. Returns how many games it asked Roblox about.
+        public int FillDetails(IList<Game> games)
         {
-            var missing = RobloxParse.Unique(games.Where(g => g.Creator == null || g.IconUrl == null)).ToList();
+            List<Game> missing;
+            lock (gate) missing = RobloxParse.Unique(games.Where(g => (g.Creator == null || g.IconUrl == null) && !asked.Contains(g.UniverseId))).ToList();
             for (int i = 0; i < missing.Count; i += BatchSize)
             {
                 var batch = missing.Skip(i).Take(BatchSize).ToList();
@@ -229,7 +233,10 @@ namespace SakuraDiscover
                 if (details != null) RobloxParse.ApplyDetails(details, byId);
                 var icons = Get("https://thumbnails.roblox.com/v1/games/icons?universeIds=" + ids + "&returnPolicy=PlaceHolder&size=256x256&format=Png&isCircular=false");
                 if (icons != null) RobloxParse.ApplyIcons(icons, byId);
+                // Only a real answer counts; if Roblox was unreachable, these games can be asked about later.
+                if (details != null && icons != null) lock (gate) foreach (var g in batch) asked.Add(g.UniverseId);
             }
+            return missing.Count;
         }
     }
 }

@@ -41,6 +41,8 @@ static partial class Tests
             Run("swipe remove", SwipeRemove);
             Run("swipe re-rank keeps the current game", SwipeReplaceKeepsPlace);
             Run("saved games", SavedGames);
+            Run("client asks about each game once", ClientAsksOnce);
+            Run("swipe remove a specific game", SwipeRemoveById);
         }
         finally { try { Directory.Delete(root, true); } catch { } }
         Console.WriteLine(failed == 0 ? "ALL PASSED" : failed + " FAILED");
