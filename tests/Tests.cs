@@ -35,6 +35,12 @@ static partial class Tests
             Run("client pages stop", ClientPagesStop);
             Run("client batches", ClientBatches);
             Run("client survives failure", ClientFailure);
+            Run("player formatting", PlayerFormatting);
+            Run("shortcut names the icon", ShortcutIcon);
+            Run("swipe next and previous", SwipeMoves);
+            Run("swipe remove", SwipeRemove);
+            Run("swipe re-rank keeps the current game", SwipeReplaceKeepsPlace);
+            Run("saved games", SavedGames);
         }
         finally { try { Directory.Delete(root, true); } catch { } }
         Console.WriteLine(failed == 0 ? "ALL PASSED" : failed + " FAILED");
@@ -53,11 +59,11 @@ static partial class Tests
     static void SettingsDefaults()
     {
         var s = new Settings();
-        Check(s.Gems == 0.5 && s.MinLikes == 70 && s.HideEmpty && !s.HidePlayed && s.Theme == "SakuraPink" && s.Petals && s.LikedGenres.Count == 0, "defaults");
+        Check(s.Gems == 0.5 && s.MinLikes == 70 && s.HideEmpty && !s.HidePlayed && s.Theme == "Midnight" && s.Petals && s.LikedGenres.Count == 0, "defaults");
         var dir = NewDir();
         Check(Settings.Load(Path.Combine(dir, "none.json")).MinLikes == 70, "missing file");
         File.WriteAllText(Path.Combine(dir, "bad.json"), "{{{");
-        Check(Settings.Load(Path.Combine(dir, "bad.json")).Theme == "SakuraPink", "corrupt file");
+        Check(Settings.Load(Path.Combine(dir, "bad.json")).Theme == "Midnight", "corrupt file");
     }
 
     static void SettingsRoundTrip()

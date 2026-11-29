@@ -88,3 +88,53 @@ namespace SakuraDiscover
         }
     }
 }
+
+namespace SakuraDiscover
+{
+    // The For You feed as a deck: one current game, next/previous, and removal that keeps your place.
+    public class SwipeQueue
+    {
+        List<Game> games;
+        int index;
+
+        public SwipeQueue(List<Game> games) { this.games = games ?? new List<Game>(); }
+
+        public int Count { get { return games.Count; } }
+        public int Index { get { return index; } }
+        public Game Current { get { return games.Count == 0 ? null : games[index]; } }
+        public string Position { get { return games.Count == 0 ? "0 / 0" : (index + 1) + " / " + games.Count; } }
+
+        public bool Next()
+        {
+            if (index + 1 >= games.Count) return false;
+            index++;
+            return true;
+        }
+
+        public bool Previous()
+        {
+            if (index == 0) return false;
+            index--;
+            return true;
+        }
+
+        // The next game slides in; removing the last game shows the one before it.
+        public void RemoveCurrent()
+        {
+            if (games.Count == 0) return;
+            games.RemoveAt(index);
+            if (index >= games.Count) index = Math.Max(0, games.Count - 1);
+        }
+
+        // After re-ranking, the game on screen stays on screen when it's still in the feed.
+        public void Replace(List<Game> ranked)
+        {
+            var current = Current;
+            games = ranked ?? new List<Game>();
+            index = 0;
+            if (current == null) return;
+            var at = games.FindIndex(g => g.UniverseId == current.UniverseId);
+            if (at >= 0) index = at;
+        }
+    }
+}

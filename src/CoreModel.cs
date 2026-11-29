@@ -41,6 +41,7 @@ namespace SakuraDiscover
         public List<string> BlockedWords { get; set; }
         public string Theme { get; set; }
         public bool Petals { get; set; }
+        public List<Game> Saved { get; set; }   // games you hearted, kept with enough detail to show offline
 
         public Settings()
         {
@@ -52,7 +53,8 @@ namespace SakuraDiscover
             Gems = 0.5;
             MinLikes = 70;
             HideEmpty = true;
-            Theme = "SakuraPink";
+            Theme = "Midnight";
+            Saved = new List<Game>();
             Petals = true;
         }
 
@@ -71,7 +73,8 @@ namespace SakuraDiscover
                         if (s.Blocked == null) s.Blocked = new List<long>();
                         if (s.Dismissed == null) s.Dismissed = new List<long>();
                         if (s.BlockedWords == null) s.BlockedWords = new List<string>();
-                        if (s.Theme == null) s.Theme = "SakuraPink";
+                        if (s.Theme == null) s.Theme = "Midnight";
+                        if (s.Saved == null) s.Saved = new List<Game>();
                         return s;
                     }
                 }
@@ -84,12 +87,53 @@ namespace SakuraDiscover
         }
 
         public void Save(string file) { SafeFile.WriteText(file, new JavaScriptSerializer().Serialize(this)); }
+
+        public bool IsSaved(long universeId) { return Saved.Exists(g => g.UniverseId == universeId); }
+
+        // Returns true when the game is now saved, false when it was removed.
+        public bool ToggleSaved(Game g)
+        {
+            if (IsSaved(g.UniverseId)) { Saved.RemoveAll(x => x.UniverseId == g.UniverseId); return false; }
+            Saved.Insert(0, new Game { UniverseId = g.UniverseId, RootPlaceId = g.RootPlaceId, Name = g.Name, Creator = g.Creator, Genre = g.Genre, IconUrl = g.IconUrl, Players = g.Players, UpVotes = g.UpVotes, DownVotes = g.DownVotes });
+            return true;
+        }
     }
 
     public static class AppPaths
     {
         public static string DataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SakuraDiscover");
         public static string SettingsFile { get { return Path.Combine(DataDir, "settings.json"); } }
+    }
+
+    public static class Fmt
+    {
+        // 999 -> "999", 1234 -> "1.2k", 1200000 -> "1.2M".
+        public static string Players(long n)
+        {
+            var c = System.Globalization.CultureInfo.InvariantCulture;
+            if (n < 1000) return n.ToString(c);
+            if (n < 1000000) return Math.Round(n / 1000.0, 1).ToString("0.#", c) + "k";
+            return Math.Round(n / 1000000.0, 1).ToString("0.#", c) + "M";
+        }
+    }
+
+    public static class Shortcuts
+    {
+        // Names the icon explicitly and recreates the file, so the Start menu shows the blossom, not a blank cached icon.
+        public static void Create(string file, string target, string workingDir, string description)
+        {
+            if (File.Exists(file)) File.Delete(file);
+            Directory.CreateDirectory(Path.GetDirectoryName(file));
+            var set = System.Reflection.BindingFlags.SetProperty;
+            var shellType = Type.GetTypeFromProgID("WScript.Shell");
+            var link = shellType.InvokeMember("CreateShortcut", System.Reflection.BindingFlags.InvokeMethod, null, Activator.CreateInstance(shellType), new object[] { file });
+            var type = link.GetType();
+            type.InvokeMember("TargetPath", set, null, link, new object[] { target });
+            type.InvokeMember("WorkingDirectory", set, null, link, new object[] { workingDir });
+            type.InvokeMember("Description", set, null, link, new object[] { description });
+            type.InvokeMember("IconLocation", set, null, link, new object[] { target + ",0" });
+            type.InvokeMember("Save", System.Reflection.BindingFlags.InvokeMethod, null, link, null);
+        }
     }
 
     public static class SafeFile
